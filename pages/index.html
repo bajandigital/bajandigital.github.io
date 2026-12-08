@@ -1,0 +1,98 @@
+<!-- Main Responsive Wrapper -->
+<div id="dynamic-nav-wrapper" style="width: 100%; max-width: 900px; height: 80vh; min-height: 500px; margin: 0 auto; border: 1px solid #d0d7de; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; font-family: Arial, sans-serif; background: #ffffff;">
+
+  <!-- Top Navigation Menu -->
+  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: linear-gradient(180deg, #7E9D1C 0%, #9DB261 100%); overflow-x: auto; white-space: nowrap; flex-shrink: 0; -webkit-overflow-scrolling: touch;">
+    
+    <!-- Homepage Link (Loads by default) -->
+    <a href="https://github.io" class="nav-btn active-nav" style="color: #4d5d39; text-decoration: none; font-size: 13px; font-weight: bold; padding: 6px 12px; background: #ffffff; border-radius: 4px;">Home</a>
+
+    <!-- Dropdown Group 1 -->
+    <select class="nav-dropdown" style="color: #ffffff; background: rgba(0, 0, 0, 0.25); font-size: 13px; font-weight: bold; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.35); border-radius: 4px; cursor: pointer; outline: none;">
+      <option value="" style="color: #333333; background: #ffffff;">Tools &#9662;</option>
+      <option value="https://github.io" style="color: #333333; background: #ffffff;">Top Banners</option>
+      <option value="https://github.io" style="color: #333333; background: #ffffff;">Tower Banners</option>
+    </select>
+
+    <!-- Dropdown Group 2 -->
+    <select class="nav-dropdown" style="color: #ffffff; background: rgba(0, 0, 0, 0.25); font-size: 13px; font-weight: bold; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.35); border-radius: 4px; cursor: pointer; outline: none;">
+      <option value="" style="color: #333333; background: #ffffff;">Resources &#9662;</option>
+      <option value="https://example.com" style="color: #333333; background: #ffffff;">Resource A</option>
+      <option value="https://example.com" style="color: #333333; background: #ffffff;">Resource B</option>
+    </select>
+
+    <!-- Standard Direct Link -->
+    <a href="https://example.com" class="nav-btn" style="color: #ffffff; text-decoration: none; font-size: 13px; font-weight: bold; padding: 6px 12px; background: rgba(0, 0, 0, 0.2); border-radius: 4px;">Contact</a>
+
+  </div>
+
+  <!-- Scrollable Iframe Viewport -->
+  <div style="flex: 1 1 auto; width: 100%; overflow: auto; -webkit-overflow-scrolling: touch;">
+    <iframe 
+      id="dynamic-content-frame"
+      name="content-frame" 
+      src="https://github.io" 
+      style="width: 100%; height: 100%; border: none; display: block;" 
+      scrolling="yes">
+    </iframe>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var wrapper = document.getElementById("dynamic-nav-wrapper");
+  if (!wrapper) return;
+
+  var frame = document.getElementById("dynamic-content-frame");
+  var buttons = wrapper.querySelectorAll(".nav-btn");
+  var dropdowns = wrapper.querySelectorAll(".nav-dropdown");
+
+  function resetStyles() {
+    buttons.forEach(function(btn) {
+      btn.style.background = "rgba(0, 0, 0, 0.2)";
+      btn.style.color = "#ffffff";
+    });
+    dropdowns.forEach(function(dd) {
+      dd.style.background = "rgba(0, 0, 0, 0.25)";
+      dd.style.color = "#ffffff";
+    });
+  }
+
+  // Handle direct button clicks
+  buttons.forEach(function(btn) {
+    btn.addEventListener("click", function(e) {
+      e.preventDefault();
+      frame.src = this.href;
+      resetStyles();
+      dropdowns.forEach(function(dd) { dd.selectedIndex = 0; });
+      this.style.background = "#ffffff";
+      this.style.color = "#4d5d39";
+    });
+  });
+
+  // Handle dropdown selections
+  dropdowns.forEach(function(dd) {
+    dd.addEventListener("change", function() {
+      if (!this.value) return;
+      frame.src = this.value;
+      resetStyles();
+      // Reset all OTHER dropdowns back to their category title
+      var currentDropdown = this;
+      dropdowns.forEach(function(otherDd) {
+        if (otherDd !== currentDropdown) otherDd.selectedIndex = 0;
+      });
+      this.style.background = "#ffffff";
+      this.style.color = "#4d5d39";
+    });
+  });
+})();
+</script>
+
+<iframe 
+  id="dynamic-content-frame"
+  name="content-frame" 
+  srcdoc="<div style='padding:20px; font-family:Arial;'><h2>Welcome to My Hub</h2><p>Select a tool or resource from the menu above.</p></div>" 
+  style="width: 100%; height: 100%; border: none; display: block;" 
+  scrolling="yes">
+</iframe>
