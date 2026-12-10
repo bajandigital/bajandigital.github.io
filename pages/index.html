@@ -100,15 +100,42 @@
     });
   }
 
+  function syncMenuWithUrl(targetUrl) {
+    if (!targetUrl) return;
+    resetStyles();
+
+  // 1. Check direct buttons for a match
+    buttons.forEach(function(btn) {
+      if (btn.href === targetUrl) {
+        btn.style.background = "#ffffff";
+        btn.style.color = "#4d5d39";
+      }
+    });
+
+    // 2. Check dropdown options for a match
+    dropdowns.forEach(function(dd) {
+      for (var i = 0; i < dd.options.length; i++) {
+        var optVal = dd.options[i].value;
+        if (optVal) {
+          // Resolve relative paths (like "banners.html?slot=top") to full URLs for exact matching
+          var resolvedOptUrl = new URL(optVal, window.location.href).href;
+          if (resolvedOptUrl === targetUrl) {
+            dd.selectedIndex = i;
+            dd.style.background = "#ffffff";
+            dd.style.color = "#4d5d39";
+            break;
+          }
+        }
+      }
+    });
+  }
+
   // Handle direct button clicks
   buttons.forEach(function(btn) {
     btn.addEventListener("click", function(e) {
       e.preventDefault();
       frame.src = this.href;
-      resetStyles();
-      dropdowns.forEach(function(dd) { dd.selectedIndex = 0; });
-      this.style.background = "#ffffff";
-      this.style.color = "#4d5d39";
+      syncMenuWithUrl(this.href);
     });
   });
 
@@ -116,16 +143,22 @@
   dropdowns.forEach(function(dd) {
     dd.addEventListener("change", function() {
       if (!this.value) return;
-      frame.src = this.value;
-      resetStyles();
-      // Reset all OTHER dropdowns back to their category title
-      var currentDropdown = this;
-      dropdowns.forEach(function(otherDd) {
-        if (otherDd !== currentDropdown) otherDd.selectedIndex = 0;
-      });
-      this.style.background = "#ffffff";
-      this.style.color = "#4d5d39";
+      var fullUrl = new URL(this.value, window.location.href).href;
+      frame.src = fullUrl;
+      syncMenuWithUrl(fullUrl);
     });
+  });
+
+  // Sync menu automatically when user uses Browser Back / Forward buttons
+  frame.addEventListener("load", function() {
+    try {
+      var currentFrameUrl = frame.contentWindow.location.href;
+      syncMenuWithUrl(currentFrameUrl);
+    } catch (err) {
+      // Cross-origin external sites block reading contentWindow.location for security;
+      // falls back to frame.src
+      syncMenuWithUrl(frame.src);
+    }
   });
 })();
 </script>
