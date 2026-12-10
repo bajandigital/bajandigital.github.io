@@ -134,7 +134,9 @@
   buttons.forEach(function(btn) {
     btn.addEventListener("click", function(e) {
       e.preventDefault();
-      frame.src = this.href;
+      if (!this.value) return;
+      var fullUrl = new URL(this.value, window.location.href).href;
+      frame.src = ullUrl;
       syncMenuWithUrl(this.href);
     });
   });
