@@ -135,7 +135,7 @@
     btn.addEventListener("click", function(e) {
       e.preventDefault();
       var fullUrl = new URL(this.value, window.location.href).href;
-      frame.src = fullUrl;
+      frame.src = this.href;
       syncMenuWithUrl(this.href);
     });
   });
