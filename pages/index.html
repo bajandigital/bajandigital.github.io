@@ -79,7 +79,7 @@
   </div>
 
 </div>
-
+<!--
 <script>
 (function() {
   var wrapper = document.getElementById("dynamic-nav-wrapper");
@@ -162,7 +162,7 @@
     }
   });
 })();
-</script><!--
+</script>
 <script>
 (function() {
   var wrapper = document.getElementById("dynamic-nav-wrapper");
@@ -256,4 +256,101 @@
   });
 })();
 </script>-->
+
+<script>
+(function() {
+  var wrapper = document.getElementById("dynamic-nav-wrapper");
+  if (!wrapper) return;
+
+  var frame = document.getElementById("dynamic-content-frame");
+  var buttons = wrapper.querySelectorAll(".nav-btn");
+  var dropdowns = wrapper.querySelectorAll(".nav-dropdown");
+  var defaultUrl = frame.getAttribute("src");
+
+  function resetStyles() {
+    buttons.forEach(function(btn) {
+      btn.style.background = "rgba(0, 0, 0, 0.2)";
+      btn.style.color = "#ffffff";
+    });
+    dropdowns.forEach(function(dd) {
+      dd.style.background = "rgba(0, 0, 0, 0.25)";
+      dd.style.color = "#ffffff";
+      dd.selectedIndex = 0;
+    });
+  }
+
+  function highlightMenu(targetUrl) {
+    resetStyles();
+    if (!targetUrl) return;
+
+    // 1. Check direct buttons
+    buttons.forEach(function(btn) {
+      if (btn.getAttribute("href") === targetUrl || btn.href === targetUrl) {
+        btn.style.background = "#ffffff";
+        btn.style.color = "#4d5d39";
+      }
+    });
+
+    // 2. Check dropdown options
+    dropdowns.forEach(function(dd) {
+      for (var i = 0; i < dd.options.length; i++) {
+        var optVal = dd.options[i].value;
+        if (optVal && (optVal === targetUrl || new URL(optVal, window.location.href).href === targetUrl)) {
+          dd.selectedIndex = i;
+          dd.style.background = "#ffffff";
+          dd.style.color = "#4d5d39";
+          break;
+        }
+      }
+    });
+  }
+
+  function loadPage(url, addToHistory) {
+    // Use location.replace inside the iframe so the iframe doesn't create duplicate/conflicting history entries
+    try {
+      frame.contentWindow.location.replace(url);
+    } catch (err) {
+      frame.src = url;
+    }
+
+    highlightMenu(url);
+
+    if (addToHistory) {
+      var newAddress = window.location.pathname + "?view=" + encodeURIComponent(url);
+      window.history.pushState({ activeUrl: url }, "", newAddress);
+    }
+  }
+
+  // Handle direct button clicks
+  buttons.forEach(function(btn) {
+    btn.addEventListener("click", function(e) {
+      e.preventDefault();
+      loadPage(this.getAttribute("href"), true);
+    });
+  });
+
+  // Handle dropdown selections
+  dropdowns.forEach(function(dd) {
+    dd.addEventListener("change", function() {
+      if (!this.value) return;
+      loadPage(this.value, true);
+    });
+  });
+
+  // Listen to Browser Back / Forward buttons on the main page
+  window.addEventListener("popstate", function(e) {
+    var targetUrl = (e.state && e.state.activeUrl) ? e.state.activeUrl : defaultUrl;
+    loadPage(targetUrl, false);
+  });
+
+  // On initial page load, check if ?view= is in the URL, otherwise load default homepage
+  var initialParam = new URLSearchParams(window.location.search).get("view");
+  if (initialParam) {
+    loadPage(initialParam, false);
+  } else {
+    window.history.replaceState({ activeUrl: defaultUrl }, "", window.location.href);
+    highlightMenu(defaultUrl);
+  }
+})();
+</script>
 
