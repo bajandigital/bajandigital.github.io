@@ -136,7 +136,7 @@
       e.preventDefault();
       var fullUrl = new URL(this.value, window.location.href).href;
       frame.src = fullUrl;
-      syncMenuWithUrl(fullUrl);
+      syncMenuWithUrl(this.href);
     });
   });
 
