@@ -1,1 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Redirecting...</title>
+  <style>
+    html, body, iframe { margin: 0; padding: 0; width: 100%; height: 100%; border: none; overflow: hidden; }
+  </style>
+
+  <!-- 1. Configure GoatCounter BEFORE count.js loads -->
+  <script>
+    var linkId = new URLSearchParams(window.location.search).get("id") || "home";
+    window.goatcounter = {
+      allow_frame: true,
+      path: "/go/" + linkId
+    };
+  </script>
+  <script data-goatcounter="https://bajandigital.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <iframe id="masked-frame"></iframe>
+
+  <script>
+    // 2. Map short IDs to your long destination URLs
+    var destinations = {
+      "bestchange": "https://bestchange.com",
+      "offer2": "https://your-second-affiliate-link.com",
+      "offer3": "https://your-third-affiliate-link.com"
+    };
+
+    var targetUrl = destinations[linkId] || "https://bajandigital.github.io/pages/homepage.html";
+    document.getElementById("masked-frame").src = targetUrl;
+  </script>
+</body>
+</html>
 
