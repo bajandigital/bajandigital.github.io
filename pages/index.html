@@ -94,7 +94,7 @@
       <a href="https://llclick.com/mtmxvkt7/bdhubmenu/" class="nav-btn" style="color: #ffffff; text-decoration: none; font-size: 13px; font-weight: bold; padding: 6px 12px; background: rgba(0, 0, 0, 0.2); border-radius: 4px; white-space: nowrap; flex-shrink: 0;">Contact</a>
 
     <!-- Auto-Overflow "More" Dropdown (Stays hidden unless items run out of room) -->
-    <select id="nav-more-dropdown" class="nav-dropdown" style="display: none; color: #ffffff; background: rgba(0, 0, 0, 0.35); font-size: 13px; font-weight: bold; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.5); border-radius: 4px; cursor: pointer; outline: none; white-space: nowrap; flex-shrink: 0; margin-left: auto;">
+    <select id="nav-more-dropdown" class="nav-dropdown" style="display: none; color: #ffffff; background: rgba(0, 0, 0, 0.35); font-size: 13px; font-weight: bold; padding: 5px 10px; border: 1px solid rgba(255,255,255,0.5); border-radius: 4px; cursor: pointer; outline: none; flex-shrink: 0; margin-left: auto;">
       <option value="" selected disabled hidden>More</option>            
     </select>    
   </div>
@@ -112,7 +112,7 @@
 
 </div>
 
-<script>
+<!--<script>
 (function() {
   var wrapper = document.getElementById("dynamic-nav-wrapper");
   if (!wrapper) return;
@@ -207,5 +207,190 @@
     highlightMenu(defaultUrl);
   }
 })();
+</script>-->
+
+<script>
+(function() {
+  var wrapper = document.getElementById("dynamic-nav-wrapper");
+  var navBar = document.getElementById("top-nav-bar");
+  var moreDropdown = document.getElementById("nav-more-dropdown");
+  if (!wrapper || !navBar || !moreDropdown) return;
+
+  var frame = document.getElementById("dynamic-content-frame");
+  var buttons = wrapper.querySelectorAll(".nav-btn");
+  var primaryDropdowns = wrapper.querySelectorAll(".nav-dropdown:not(#nav-more-dropdown)");
+  var primaryItems = Array.prototype.slice.call(navBar.querySelectorAll(".nav-btn, .nav-dropdown:not(#nav-more-dropdown)"));
+  var defaultUrl = frame.getAttribute("src");
+  var currentActiveUrl = defaultUrl;
+
+  function resetStyles() {
+    buttons.forEach(function(btn) {
+      btn.style.background = "rgba(0, 0, 0, 0.2)";
+      btn.style.color = "#ffffff";
+    });
+    wrapper.querySelectorAll(".nav-dropdown").forEach(function(dd) {
+      dd.style.background = dd.id === "nav-more-dropdown" ? "rgba(0, 0, 0, 0.35)" : "rgba(0, 0, 0, 0.25)";
+      dd.style.color = "#ffffff";
+      dd.selectedIndex = 0;
+    });
+  }
+
+  function highlightMenu(targetUrl) {
+    currentActiveUrl = targetUrl;
+    resetStyles();
+    if (!targetUrl) return;
+
+    // 1. Check visible direct buttons
+    buttons.forEach(function(btn) {
+      if (btn.style.display !== "none" && (btn.getAttribute("href") === targetUrl || btn.href === targetUrl)) {
+        btn.style.background = "#ffffff";
+        btn.style.color = "#4d5d39";
+      }
+    });
+
+    // 2. Check all visible dropdowns (including "More")
+    wrapper.querySelectorAll(".nav-dropdown").forEach(function(dd) {
+      if (dd.style.display === "none") return;
+      for (var i = 0; i < dd.options.length; i++) {
+        var optVal = dd.options[i].value;
+        if (optVal && (optVal === targetUrl || new URL(optVal, window.location.href).href === targetUrl)) {
+          dd.selectedIndex = i;
+          dd.style.background = "#ffffff";
+          dd.style.color = "#4d5d39";
+          break;
+        }
+      }
+    });
+  }
+
+  function adjustMenuOverflow() {
+    // 1. Reset all primary items to visible so we can measure their true widths
+    primaryItems.forEach(function(item) { item.style.display = "inline-block"; });
+    moreDropdown.style.display = "none";
+    moreDropdown.innerHTML = '<option value="" selected disabled hidden>More</option>';
+
+    var availableWidth = navBar.clientWidth - 24; // Account for left/right padding
+    var gap = 8;
+    var totalWidth = 0;
+
+    primaryItems.forEach(function(item, idx) {
+      totalWidth += item.offsetWidth + (idx > 0 ? gap : 0);
+    });
+
+    // If everything fits comfortably on one row, stop here!
+    if (totalWidth <= availableWidth) {
+      highlightMenu(currentActiveUrl);
+      return;
+    }
+
+    // 2. Otherwise, reserve space for the "More" dropdown and move overflowing items into it
+    moreDropdown.style.display = "inline-block";
+    var reservedMoreWidth = moreDropdown.offsetWidth + gap;
+    var maxAllowedWidth = availableWidth - reservedMoreWidth;
+    var usedWidth = 0;
+
+    primaryItems.forEach(function(item, idx) {
+      var itemWidth = item.offsetWidth + (idx > 0 ? gap : 0);
+      if (usedWidth + itemWidth <= maxAllowedWidth) {
+        usedWidth += itemWidth;
+      } else {
+        // Hide overflowing item from top bar and clone it into "More"
+        item.style.display = "none";
+
+        if (item.tagName === "A") {
+          var opt = document.createElement("option");
+          opt.value = item.getAttribute("href");
+          opt.textContent = item.textContent.trim();
+          opt.style.color = "#333333";
+          opt.style.background = "#ffffff";
+          moreDropdown.appendChild(opt);
+        } else if (item.tagName === "SELECT") {
+          var groupLabel = item.options[0] ? item.options[0].textContent.trim() : "Menu";
+          var optGroup = document.createElement("optgroup");
+          optGroup.label = groupLabel;
+          optGroup.style.color = "#00267F";
+          optGroup.style.background = "#f4f6f8";
+
+          for (var i = 1; i < item.options.length; i++) {
+            var subOpt = document.createElement("option");
+            subOpt.value = item.options[i].value;
+            subOpt.textContent = item.options[i].textContent.trim();
+            subOpt.style.color = "#333333";
+            subOpt.style.background = "#ffffff";
+            optGroup.appendChild(subOpt);
+          }
+          moreDropdown.appendChild(optGroup);
+        }
+      }
+    });
+
+    highlightMenu(currentActiveUrl);
+  }
+
+  function loadPage(url, addToHistory, label) {
+    try {
+      frame.contentWindow.location.replace(url);
+    } catch (err) {
+      frame.src = url;
+    }
+
+    highlightMenu(url);
+
+    if (addToHistory) {
+      var newAddress = window.location.pathname + "?view=" + encodeURIComponent(url);
+      window.history.pushState({ activeUrl: url }, "", newAddress);
+
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({
+          path: "menu-click-" + (label || url).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+          title: label || url,
+          event: true
+        });
+      }
+    }
+  }
+
+  // Handle direct button clicks
+  buttons.forEach(function(btn) {
+    btn.addEventListener("click", function(e) {
+      e.preventDefault();
+      loadPage(this.getAttribute("href"), true, this.textContent.trim());
+    });
+  });
+
+  // Handle all dropdown selections (including "More")
+  wrapper.querySelectorAll(".nav-dropdown").forEach(function(dd) {
+    dd.addEventListener("change", function() {
+      if (!this.value) return;
+      var selectedLabel = this.options[this.selectedIndex].text.trim();
+      loadPage(this.value, true, selectedLabel);
+    });
+  });
+
+  // Listen to Browser Back / Forward buttons
+  window.addEventListener("popstate", function(e) {
+    var targetUrl = (e.state && e.state.activeUrl) ? e.state.activeUrl : defaultUrl;
+    loadPage(targetUrl, false);
+  });
+
+  // Recalculate visible items on initial load and whenever screen size changes
+  var lastWindowWidth = window.innerWidth;
+  window.addEventListener("resize", function() {
+    if (window.innerWidth !== lastWindowWidth) {
+      lastWindowWidth = window.innerWidth;
+      adjustMenuOverflow();
+    }
+  });
+
+  var initialParam = new URLSearchParams(window.location.search).get("view");
+  if (initialParam) {
+    loadPage(initialParam, false);
+  } else {
+    window.history.replaceState({ activeUrl: defaultUrl }, "", window.location.href);
+    highlightMenu(defaultUrl);
+  }
+  adjustMenuOverflow();
+})();
 </script>
+
 
