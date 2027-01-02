@@ -10,7 +10,7 @@
 </head>
 
 <!-- Main Responsive Wrapper -->
-<div id="dynamic-nav-wrapper" style="width: 100%; max-width: 1200px; height: 80vh; min-height: 500px; margin: 0 auto; border: 1px solid #d0d7de; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; font-family: Arial, sans-serif; background: #ffffff;">
+<div id="dynamic-nav-wrapper" style="width: 100%; max-width: 1100px; height: 80vh; min-height: 500px; margin: 0 auto; border: 1px solid #d0d7de; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; font-family: Arial, sans-serif; background: #ffffff;">
 
   <!-- Top Navigation Menu -->
   <div id="top-nav-bar" style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: linear-gradient(180deg, #7E9D1C 0%, #9DB261 100%); overflow: hidden; white-space: nowrap; flex-shrink: 0; -webkit-overflow-scrolling: touch;">
@@ -61,6 +61,7 @@
       <option value="https://example.com" style="color: #333333; background: #ffffff; text-align: left">Leads Leap</option>
       <option value="https://example.com" style="color: #333333; background: #ffffff; text-align: left">Jotform</option>
       <option value="https://example.com" style="color: #333333; background: #ffffff; text-align: left">Referrals</option>
+      <option value="https://example.com" style="color: #333333; background: #ffffff; text-align: left">Courses</option>
       <option value="https://example.com" style="color: #333333; background: #ffffff; text-align: left">Videos</option>
     </select>
 
@@ -95,7 +96,7 @@
       <a href="https://llclick.com/mtmxvkt7/bdhubmenu/" class="nav-btn" style="color: #ffffff; text-decoration: none; font-size: 13px; font-weight: bold; padding: 6px 12px; background: rgba(0, 0, 0, 0.2); border-radius: 4px; white-space: nowrap; flex-shrink: 0;">Contact</a>
 
     <!-- Auto-Overflow "More" Dropdown (Stays hidden unless items run out of room) -->
-    <select id="nav-more-dropdown" class="nav-dropdown" style="display: none; width: 78px; color: #ffffff; background: rgba(0, 0, 0, 0.25); font-size: 13px; font-weight: bold; padding: 5px 8px; border: 1px solid rgba(255,255,255,0.35); border-radius: 4px; cursor: pointer; outline: none; flex-shrink: 0; text-align: center; text-align-last: left;">
+    <select id="nav-more-dropdown" class="nav-dropdown" style="display: none; width: 78px; color: #ffffff; background: rgba(0, 0, 0, 0.25); font-size: 13px; font-weight: bold; padding: 5px 8px; border: 1px solid rgba(255,255,255,0.35); border-radius: 4px; cursor: pointer; outline: none; flex-shrink: 0; text-align: left; text-align-last: left;">
   <option value="" selected disabled hidden>More</option>
 </select>
 
@@ -206,7 +207,7 @@
           // Group top-level links under a bold "Pages" header so they don't look like sub-items
           if (!pagesGroup) {
             pagesGroup = document.createElement("optgroup");
-            pagesGroup.label = "Pages";
+            pagesGroup.label = "Menu Items";
             pagesGroup.style.color = "#00267F";
             pagesGroup.style.background = "#f4f6f8";
             moreDropdown.appendChild(pagesGroup);
