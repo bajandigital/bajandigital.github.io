@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Bajan Digital Hub</title>
   <!--link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,<svg xmlns='http://w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2300267F'/><text x='50' y='68' font-size='55' font-family='Arial' font-weight='bold' fill='%23FFC726' text-anchor='middle'>BD</text></svg>">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,%3Csvg xmlns='http://w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2300267F'/%3E%3Ctext x='50' y='68' font-size='55' font-family='Arial' font-weight='bold' fill='%23FFC726' text-anchor='middle'%3EBD%3C/text%3E%3C/svg%3E"-->
@@ -9,7 +10,7 @@
 </head>
 
 <!-- Main Responsive Wrapper -->
-<div id="dynamic-nav-wrapper" style="width: 100%; max-width: 900px; height: 80vh; min-height: 500px; margin: 0 auto; border: 1px solid #d0d7de; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; font-family: Arial, sans-serif; background: #ffffff;">
+<div id="dynamic-nav-wrapper" style="width: 100%; max-width: 1200px; height: 80vh; min-height: 500px; margin: 0 auto; border: 1px solid #d0d7de; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; font-family: Arial, sans-serif; background: #ffffff;">
 
   <!-- Top Navigation Menu -->
   <div id="top-nav-bar" style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: linear-gradient(180deg, #7E9D1C 0%, #9DB261 100%); overflow: hidden; white-space: nowrap; flex-shrink: 0; -webkit-overflow-scrolling: touch;">
@@ -94,7 +95,7 @@
       <a href="https://llclick.com/mtmxvkt7/bdhubmenu/" class="nav-btn" style="color: #ffffff; text-decoration: none; font-size: 13px; font-weight: bold; padding: 6px 12px; background: rgba(0, 0, 0, 0.2); border-radius: 4px; white-space: nowrap; flex-shrink: 0;">Contact</a>
 
     <!-- Auto-Overflow "More" Dropdown (Stays hidden unless items run out of room) -->
-    <select id="nav-more-dropdown" class="nav-dropdown" style="display: none; width: 78px; color: #ffffff; background: rgba(0, 0, 0, 0.25); font-size: 13px; font-weight: bold; padding: 5px 8px; border: 1px solid rgba(255,255,255,0.35); border-radius: 4px; cursor: pointer; outline: none; flex-shrink: 0; text-align: center;">
+    <select id="nav-more-dropdown" class="nav-dropdown" style="display: none; width: 78px; color: #ffffff; background: rgba(0, 0, 0, 0.25); font-size: 13px; font-weight: bold; padding: 5px 8px; border: 1px solid rgba(255,255,255,0.35); border-radius: 4px; cursor: pointer; outline: none; flex-shrink: 0; text-align: center; text-align-last: left;">
   <option value="" selected disabled hidden>More</option>
 </select>
 
@@ -192,7 +193,51 @@
     var reservedMoreWidth = moreDropdown.offsetWidth + gap;
     var maxAllowedWidth = availableWidth - reservedMoreWidth;
     var usedWidth = 0;
+    var pagesGroup = null;
 
+    primaryItems.forEach(function(item, idx) {
+      var itemWidth = item.offsetWidth + (idx > 0 ? gap : 0);
+      if (usedWidth + itemWidth <= maxAllowedWidth) {
+        usedWidth += itemWidth;
+      } else {
+        item.style.display = "none";
+
+        if (item.tagName === "A") {
+          // Group top-level links under a bold "Pages" header so they don't look like sub-items
+          if (!pagesGroup) {
+            pagesGroup = document.createElement("optgroup");
+            pagesGroup.label = "Pages";
+            pagesGroup.style.color = "#00267F";
+            pagesGroup.style.background = "#f4f6f8";
+            moreDropdown.appendChild(pagesGroup);
+          }
+          var opt = document.createElement("option");
+          opt.value = item.getAttribute("href");
+          opt.textContent = item.textContent.trim();
+          opt.style.color = "#333333";
+          opt.style.background = "#ffffff";
+          pagesGroup.appendChild(opt);
+        } else if (item.tagName === "SELECT") {
+          var groupLabel = item.options[0] ? item.options[0].textContent.trim() : "Menu";
+          var optGroup = document.createElement("optgroup");
+          optGroup.label = groupLabel;
+          optGroup.style.color = "#00267F";
+          optGroup.style.background = "#f4f6f8";
+
+          for (var i = 1; i < item.options.length; i++) {
+            var subOpt = document.createElement("option");
+            subOpt.value = item.options[i].value;
+            subOpt.textContent = item.options[i].textContent.trim();
+            subOpt.style.color = "#333333";
+            subOpt.style.background = "#ffffff";
+            optGroup.appendChild(subOpt);
+          }
+          moreDropdown.appendChild(optGroup);
+        }
+      }
+    });
+
+/*
     primaryItems.forEach(function(item, idx) {
       var itemWidth = item.offsetWidth + (idx > 0 ? gap : 0);
       if (usedWidth + itemWidth <= maxAllowedWidth) {
@@ -226,7 +271,7 @@
           moreDropdown.appendChild(optGroup);
         }
       }
-    });
+    });*/
 
     highlightMenu(currentActiveUrl);
   }
